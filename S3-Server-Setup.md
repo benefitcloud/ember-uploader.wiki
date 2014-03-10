@@ -1,0 +1,82 @@
+The server side is very straightforward. `/sign` takes a filename, type, and size 
+then returns some JSON:
+
+### Parameters
+
+`/sign?name=5854315625_2275398b48_o.jpg&size=1269959&type=image%2Fjpeg`
+
+### Response
+```json
+{
+  "acl": "public-read",
+  "awsaccesskeyid": "AKIAJ7...",
+  "bucket": "sandbox",
+  "Cache-Control": "max-age=630720000, public",
+  "Content-Type": "image/jpeg",
+  "expires": "2014-03-10T20:05:20.054Z",
+  "key": "uploads/5854315625_2275398b48_o.jpg",
+  "policy": "eyJleHBpcmF0aW9uIjoiMj...",
+  "signature": "r4wPjMzQ3JT6t42rwn6...",
+  "success_action_status": "201"
+}
+```
+
+These values tell the client-side where to post to, sets  in order to make a successful request to S3.
+
+## Rails Setup
+
+```ruby
+def sign
+  render json: {
+    acl: 'public-read',
+    awsaccesskeyid: ENV['AWS_ACCESS_KEY_ID'],
+    bucket: 'sandbox',
+    expires: 10.hours.from_now,
+    key: "uploads/#{params[:name]}",
+    policy: policy,
+    signature: signature,
+    success_action_status: '201',
+    'Content-Type' => params[:type],
+    'Cache-Control' => 'max-age=630720000, public'
+  }, status: :ok
+end
+```
+
+**Signature** is base64-encoded JSON that creates a digest for S3 secret tokens
+based on the policy.
+
+```ruby
+def signature
+  Base64.encode64(
+    OpenSSL::HMAC.digest(
+      OpenSSL::Digest::Digest.new('sha1'),
+      ENV['AWS_SECRET_ACCESS_KEY'],
+      policy({ secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'] })
+    )
+  ).gsub(/\n/, '')
+end
+```
+
+**Policy** is base64-encoded JSON that is used by S3 to validate that the file 
+is the same as the one attached.
+
+```ruby
+def policy(options = {})
+  Base64.encode64(
+    {
+      expiration: 10.hours.from_now,
+      conditions: [
+        { bucket: 'sandbox' },
+        { acl: 'public-read' },
+        { expires: 10.hours.from_now },
+        { success_action_status: '201' },
+        [ 'starts-with', '$key', '' ],
+        [ 'starts-with', '$Content-Type', '' ],
+        [ 'starts-with', '$Cache-Control', '' ],
+        [ 'content-length-range', 0, 524288000 ]
+      ]
+    }.to_json
+  ).gsub(/\n|\r/, '')
+end
+```
+
