@@ -21,7 +21,7 @@ then returns some JSON:
 }
 ```
 
-These values tell the client-side where to post to, sets  in order to make a successful request to S3.
+These values tell the client-side where to post to, in order to make a successful request to S3.
 
 ## Rails Setup
 
