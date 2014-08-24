@@ -5,6 +5,17 @@ then returns some JSON:
 
 `/sign?name=5854315625_2275398b48_o.jpg&size=1269959&type=image%2Fjpeg`
 
+or the more idiomatic:
+
+```javascript
+POST /sign
+{
+  "name": "5854315625_2275398b48_o.jpg",
+  "size": 1269959,
+  "type": "image/jpeg"
+}
+```
+
 ### Response
 ```json
 {
@@ -27,11 +38,12 @@ These values tell the client-side where to post to, in order to make a successfu
 
 ```ruby
 def sign
+  @expires = 10.hours.from_now
   render json: {
     acl: 'public-read',
     awsaccesskeyid: ENV['AWS_ACCESS_KEY_ID'],
     bucket: 'sandbox',
-    expires: 10.hours.from_now,
+    expires: @expires,
     key: "uploads/#{params[:name]}",
     policy: policy,
     signature: signature,
@@ -64,11 +76,11 @@ is the same as the one attached.
 def policy(options = {})
   Base64.encode64(
     {
-      expiration: 10.hours.from_now,
+      expiration: @expires,
       conditions: [
         { bucket: 'sandbox' },
         { acl: 'public-read' },
-        { expires: 10.hours.from_now },
+        { expires: @expires },
         { success_action_status: '201' },
         [ 'starts-with', '$key', '' ],
         [ 'starts-with', '$Content-Type', '' ],
