@@ -74,7 +74,7 @@ is the same as the one attached.
 
 ```ruby
 def policy(options = {})
-  Base64.encode64(
+  Base64.strict_encode64(
     {
       expiration: @expires,
       conditions: [
@@ -88,7 +88,7 @@ def policy(options = {})
         [ 'content-length-range', 0, 524288000 ]
       ]
     }.to_json
-  ).gsub(/\n|\r/, '')
+  )
 end
 ```
 
