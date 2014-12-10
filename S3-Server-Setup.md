@@ -59,13 +59,13 @@ based on the policy.
 
 ```ruby
 def signature
-  Base64.encode64(
+  Base64.strict_encode64(
     OpenSSL::HMAC.digest(
       OpenSSL::Digest::Digest.new('sha1'),
       ENV['AWS_SECRET_ACCESS_KEY'],
       policy({ secret_access_key: ENV['AWS_SECRET_ACCESS_KEY'] })
     )
-  ).gsub(/\n/, '')
+  )
 end
 ```
 
