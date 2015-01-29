@@ -8,7 +8,7 @@ then returns some JSON:
 or the more idiomatic:
 
 ```javascript
-POST /sign
+GET /sign
 {
   "name": "5854315625_2275398b48_o.jpg",
   "size": 1269959,
