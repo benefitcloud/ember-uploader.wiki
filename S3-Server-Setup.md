@@ -35,7 +35,7 @@ GET /sign
 These values tell the client-side where to post to, in order to make a successful request to S3.
 
 ## Rails Setup
-
+**NOTE**: If you are using [Pundit](https://github.com/elabs/pundit) library to handle authorization in your app, rename method `policy()` listed below to something else (e. g. `s3_policy`), because `policy()` is already defined in *Pundit* and it will cause authorization error (making `policy()` *private* doesn't help either).
 ```ruby
 def sign
   @expires = 10.hours.from_now
@@ -91,4 +91,3 @@ def policy(options = {})
   )
 end
 ```
-
