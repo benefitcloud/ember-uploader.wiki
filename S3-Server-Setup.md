@@ -1,7 +1,7 @@
 The server side is very straightforward. `/sign` takes a filename, type, and size 
 then returns some JSON.
 
-Remember, if the client side uploader uploads multiple files, you'll have to sign each file separately.
+**NOTE:** if the client side uploader uploads multiple files, you'll have to sign each file separately.
 
 ### Parameters
 
