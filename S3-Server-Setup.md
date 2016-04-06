@@ -40,7 +40,7 @@ These values tell the client-side where to post to, in order to make a successfu
 **NOTE**: If you are using [Pundit](https://github.com/elabs/pundit) library to handle authorization in your app, rename method `policy()` listed below to something else (e. g. `s3_policy`), because `policy()` is already defined in *Pundit* and it will cause authorization error (making `policy()` *private* doesn't help either).
 ```ruby
 def sign
-  @expires = 10.hours.from_now
+  @expires = 10.hours.from_now.utc.iso8601
   render json: {
     acl: 'public-read',
     awsaccesskeyid: ENV['AWS_ACCESS_KEY_ID'],
